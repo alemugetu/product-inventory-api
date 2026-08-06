@@ -98,12 +98,80 @@ const updateProduct = (req, res) => {
   res.status(200).json(products[index]);
 };
 
+// @route   DELETE /products/:id
+// @access  Public
+const deleteProduct = (req, res) => {
+  const productId = parseInt(req.params.id, 10);
+
+  if (isNaN(productId)) {
+    return res.status(400).json({ message: "Invalid product ID format" });
+  }
+
+  const index = products.findIndex((p) => p.id === productId);
+
+  if (index === -1) {
+    return res.status(404).json({ message: "Product not found" });
+  }
+
+  // Remove the product from array
+  products.splice(index, 1);
+
+  res.status(200).json({ message: "Product deleted successfully" });
+};
+
+// @desc    Partially update a product by ID
+// @route   PATCH /products/:id
+// @access  Public
+const patchProduct = (req, res) => {
+  const productId = parseInt(req.params.id, 10);
+
+  if (isNaN(productId)) {
+    return res.status(400).json({ message: "Invalid product ID format" });
+  }
+
+  const index = products.findIndex((p) => p.id === productId);
+
+  if (index === -1) {
+    return res.status(404).json({ message: "Product not found" });
+  }
+
+  const { name, price, quantity, category } = req.body;
+
+  // Validate only the fields that are provided
+  if (name !== undefined && (typeof name !== 'string' || name.trim() === '')) {
+    return res.status(400).json({ message: "Validation failed" });
+  }
+  if (price !== undefined && (typeof price !== 'number' || price <= 0)) {
+    return res.status(400).json({ message: "Validation failed" });
+  }
+  if (quantity !== undefined && (typeof quantity !== 'number' || quantity < 0)) {
+    return res.status(400).json({ message: "Validation failed" });
+  }
+  if (category !== undefined && (typeof category !== 'string' || category.trim() === '')) {
+    return res.status(400).json({ message: "Validation failed" });
+  }
+
+  // Update only supplied fields
+  const currentProduct = products[index];
+  products[index] = {
+    ...currentProduct,
+    ...(name !== undefined && { name: name.trim() }),
+    ...(price !== undefined && { price }),
+    ...(quantity !== undefined && { quantity }),
+    ...(category !== undefined && { category: category.trim() })
+  };
+
+  res.status(200).json(products[index]);
+}
+
 
 module.exports = {
     validateProductInput,
     getAllProducts,
     getProductById,
     createProduct,
-    updateProduct
+    updateProduct,
+    deleteProduct,
+    patchProduct
 }
   

@@ -14,4 +14,10 @@ router.post('/', productController.createProduct);
 //Put/products/:id endpoint to update an existing product
 router.put('/:id', productController.updateProduct);
 
+//Delete/products/:id endpoint to delete a product
+router.delete('/:id', productController.deleteProduct);
+
+//Patch/products/:id endpoint to partially update a product
+router.patch('/:id', productController.patchProduct);
+
 module.exports = router;
