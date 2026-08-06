@@ -5,7 +5,7 @@ let products = [
      price: 800, quantity: 5, 
      category: "Electronics" 
     },
-
+ 
   {
      id: 2,
      name: "Phone",
