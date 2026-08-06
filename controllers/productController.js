@@ -164,6 +164,71 @@ const patchProduct = (req, res) => {
   res.status(200).json(products[index]);
 }
 
+// @desc    Search products by name query
+// @route   GET /products/search?name=laptop
+// @access  Public
+const searchProducts = (req, res) => {
+  const { name } = req.query;
+
+  if (!name) {
+    return res.status(400).json({ message: "Search term 'name' is required" });
+  }
+
+  const results = products.filter((p) =>
+    p.name.toLowerCase().includes(name.toLowerCase().trim())
+  );
+
+  res.status(200).json(results);
+};
+
+// @desc    Filter products by category
+// @route   GET /products/category/:category
+// @access  Public
+const getByCategory = (req, res) => {
+  const categoryParam = req.params.category.toLowerCase().trim();
+
+  const results = products.filter(
+    (p) => p.category.toLowerCase() === categoryParam
+  );
+
+  res.status(200).json(results);
+};
+
+// @desc    Get products under a certain price
+// @route   GET /products/price/:maxPrice
+// @access  Public
+const getByPrice = (req, res) => {
+  const maxPrice = parseFloat(req.params.maxPrice);
+
+  if (isNaN(maxPrice) || maxPrice <= 0) {
+    return res.status(400).json({ message: "Invalid price parameter" });
+  }
+
+  const results = products.filter((p) => p.price < maxPrice);
+
+  res.status(200).json(results);
+};
+
+// @desc    Get low stock products (quantity < 5)
+// @route   GET /products/low-stock
+// @access  Public
+const getLowStock = (req, res) => {
+  const results = products.filter((p) => p.quantity < 5);
+
+  res.status(200).json(results);
+};
+
+// @desc    Calculate total inventory value (sum of price * quantity)
+// @route   GET /products/value
+// @access  Public
+const getTotalValue = (req, res) => {
+  const totalInventoryValue = products.reduce((acc, item) => {
+    return acc + item.price * item.quantity;
+  }, 0);
+
+  res.status(200).json({ totalInventoryValue });
+};
+
 
 module.exports = {
     validateProductInput,
@@ -172,6 +237,11 @@ module.exports = {
     createProduct,
     updateProduct,
     deleteProduct,
-    patchProduct
+    patchProduct,
+    searchProducts,
+    getByCategory,
+    getByPrice,
+    getLowStock,
+    getTotalValue
 }
   
