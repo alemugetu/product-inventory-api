@@ -22,8 +22,27 @@ const getAllProducts = (req, res) =>{
     res.status(200).json(products);
 };
 
+//Get a single product by ID
+const getProductById = (req, res) => {
+  const productId = parseInt(req.params.id, 10);
+
+  // Check for valid numeric ID
+  if (isNaN(productId)) {
+    return res.status(400).json({ message: "Invalid product ID format" });
+  }
+
+  const product = products.find((p) => p.id === productId);
+
+  if (!product) {
+    return res.status(404).json({ message: "Product not found" });
+  }
+
+  res.status(200).json(product);
+};
+
 module.exports = {
     validateProductInput,
-    getAllProducts
-    
+    getAllProducts,
+    getProductById
 };
+  
